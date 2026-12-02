@@ -195,9 +195,9 @@ the designer or with care; put logic in the paired non-designer `.cs` partial):
   (`gregal-sesion<AAAAMMDD>.log` since Gregal 1.0.22, one per bingo session; older `gregal<AAAAMMDD>.log`
   per calendar day work too) and saves them to a separate table, never `HISTORICO`:
   `BingoSettings:TablaImportacionLog`, default `HISTORICO_LOG` (`FirebirdService.TablaImportacionPorDefecto`).
-  Games are rebuilt by Gregal's own code (`Gregal.Parsing.ReproductorLogGregal`, replaying the
+  Games are rebuilt by Gregal's own code (`Gregal.Protocolo.Parsing.ReproductorLogGregal`, replaying the
   `Fragmento tag recibido` lines through `PartidaAccumulator` with each line's timestamp as the clock),
-  and written with Gregal's own `Gregal.Data.FilaHistorico` (same columns, same 0/NULL defaults, same
+  and written with Gregal's own `Gregal.Protocolo.Data.FilaHistorico` (same columns, same 0/NULL defaults, same
   `UPDATE OR INSERT`) — don't reimplement either here; change them in Gregal. Sala/concesionario come
   from this app's `CodSala`/`CodConc`; the manufacturer (`MCB`/`Metronia`, changes how `A`/`M`/`p`/`z`/`y`
   are read) is chosen in the form, starts unselected, and is remembered in `BingoSettings:FabricanteLog`.

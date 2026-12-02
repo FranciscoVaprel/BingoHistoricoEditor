@@ -96,7 +96,7 @@ namespace BingoHistoricoEditor.Data {
         public async Task<List<HistoricoEntry>> CargarPorFechaAsync(
                 DateTime fecha, int codSala, int codConc, string tabla = "HISTORICO") {
             var lista = new List<HistoricoEntry>();
-            tabla = Gregal.Data.FilaHistorico.ValidarNombreTabla(tabla).ToUpperInvariant();
+            tabla = Gregal.Protocolo.Data.FilaHistorico.ValidarNombreTabla(tabla).ToUpperInvariant();
             if (tabla != "HISTORICO" && (await ObtenerColumnasAsync(tabla)).Count == 0) return lista;
             string sql = $@"SELECT COD_SALA, COD_CONC, FECHA_SESION, PARTIDA_DIA,
                                    FECHA, PRECIO, VENDIDOS, VENTA, PREMIO1, PREMIO2
@@ -142,7 +142,7 @@ namespace BingoHistoricoEditor.Data {
         /// (o la tabla del log aún no existe).
         /// </summary>
         public async Task<DateTime?> ObtenerUltimaFechaConDatosAsync(int codSala, int codConc, string tabla = "HISTORICO") {
-            tabla = Gregal.Data.FilaHistorico.ValidarNombreTabla(tabla).ToUpperInvariant();
+            tabla = Gregal.Protocolo.Data.FilaHistorico.ValidarNombreTabla(tabla).ToUpperInvariant();
             if (tabla != "HISTORICO" && (await ObtenerColumnasAsync(tabla)).Count == 0) return null;
             string sql = $@"SELECT MAX(FECHA_SESION) FROM {tabla}
                              WHERE COD_SALA=@sala AND COD_CONC=@conc";
@@ -471,7 +471,7 @@ namespace BingoHistoricoEditor.Data {
         /// espacios de relleno de CHAR, DateTime, TimeSpan...) y null para NULL.
         /// </summary>
         public async Task<Dictionary<string, object?>?> CargarFilaCompletaAsync(ClaveHistorico clave, string tabla = "HISTORICO") {
-            tabla = Gregal.Data.FilaHistorico.ValidarNombreTabla(tabla).ToUpperInvariant();
+            tabla = Gregal.Protocolo.Data.FilaHistorico.ValidarNombreTabla(tabla).ToUpperInvariant();
             // Columnas de HISTORICO que también tenga la tabla (la de importación es una copia).
             var enTabla = (await ObtenerColumnasAsync(tabla)).Select(c => c.Nombre).ToHashSet(StringComparer.OrdinalIgnoreCase);
             var columnas = await ObtenerColumnasHistoricoAsync();
@@ -700,7 +700,7 @@ namespace BingoHistoricoEditor.Data {
         /// ha creado.
         /// </summary>
         public async Task<bool> CrearTablaComoHistoricoAsync(string tabla) {
-            tabla = Gregal.Data.FilaHistorico.ValidarNombreTabla(tabla).ToUpperInvariant();
+            tabla = Gregal.Protocolo.Data.FilaHistorico.ValidarNombreTabla(tabla).ToUpperInvariant();
             if (tabla == "HISTORICO") throw new InvalidOperationException("La tabla de importación no puede ser HISTORICO.");
             if (tabla.Length > 31) throw new InvalidOperationException($"El nombre de tabla '{tabla}' es demasiado largo (Firebird 2.5 admite 31 caracteres).");
             if ((await ObtenerColumnasAsync(tabla)).Count > 0) return false;
@@ -731,22 +731,22 @@ namespace BingoHistoricoEditor.Data {
 
         /// <summary>
         /// Guarda las partidas en la tabla de importación con el mismo UPDATE OR
-        /// INSERT y los mismos valores que usa Gregal (Gregal.Data.FilaHistorico):
+        /// INSERT y los mismos valores que usa Gregal (Gregal.Protocolo.Data.FilaHistorico):
         /// una partida que ya existe con esa clave se sobrescribe. Todo en una
         /// transacción: o se guardan todas o ninguna.
         /// </summary>
-        public async Task<ResultadoImportacion> ImportarPartidasAsync(string tabla, IReadOnlyList<Gregal.Models.HistoricoDTO> partidas) {
-            tabla = Gregal.Data.FilaHistorico.ValidarNombreTabla(tabla).ToUpperInvariant();
+        public async Task<ResultadoImportacion> ImportarPartidasAsync(string tabla, IReadOnlyList<Gregal.Protocolo.Models.HistoricoDto> partidas) {
+            tabla = Gregal.Protocolo.Data.FilaHistorico.ValidarNombreTabla(tabla).ToUpperInvariant();
             var columnas = await ObtenerColumnasAsync(tabla);
             if (columnas.Count == 0) throw new InvalidOperationException($"No existe la tabla {tabla}.");
 
             var nombres = columnas.Select(c => c.Nombre).ToHashSet(StringComparer.OrdinalIgnoreCase);
-            var faltan = Gregal.Data.FilaHistorico.Columnas.Where(c => !nombres.Contains(c)).ToList();
+            var faltan = Gregal.Protocolo.Data.FilaHistorico.Columnas.Where(c => !nombres.Contains(c)).ToList();
             if (faltan.Count > 0)
                 throw new InvalidOperationException($"A la tabla {tabla} le faltan columnas que escribe Gregal: {string.Join(", ", faltan)}.");
             int maxBolas = columnas.First(c => c.Nombre.Equals("BOLAS", StringComparison.OrdinalIgnoreCase)).LongitudMaxima ?? 0;
 
-            string sqlGuardar = Gregal.Data.FilaHistorico.SqlUpdateOrInsert(tabla);
+            string sqlGuardar = Gregal.Protocolo.Data.FilaHistorico.SqlUpdateOrInsert(tabla);
             string sqlExiste  = $@"SELECT COUNT(*) FROM {tabla}
                                     WHERE COD_SALA=@sala AND COD_CONC=@conc AND FECHA_SESION=@sesion AND PARTIDA_DIA=@pdia";
 
@@ -771,12 +771,12 @@ namespace BingoHistoricoEditor.Data {
                         else nuevas++;
                     }
 
-                    var (valores, descartadas) = Gregal.Data.FilaHistorico.Valores(dto, DateTime.Now, maxBolas);
+                    var (valores, descartadas) = Gregal.Protocolo.Data.FilaHistorico.Valores(dto, DateTime.Now, maxBolas);
                     if (descartadas > 0) recortadas++;
 
                     using var guardar = new FbCommand(sqlGuardar, conn, tx);
-                    for (int i = 0; i < Gregal.Data.FilaHistorico.Columnas.Count; i++) {
-                        guardar.Parameters.Add("@" + Gregal.Data.FilaHistorico.Columnas[i], valores[i]);
+                    for (int i = 0; i < Gregal.Protocolo.Data.FilaHistorico.Columnas.Count; i++) {
+                        guardar.Parameters.Add("@" + Gregal.Protocolo.Data.FilaHistorico.Columnas[i], valores[i]);
                     }
                     await guardar.ExecuteNonQueryAsync();
                 }
@@ -815,7 +815,7 @@ namespace BingoHistoricoEditor.Data {
         public async Task<List<(int Sala, int Conc)>> ObtenerSalasAsync(params string[] tablas) {
             var salas = new SortedSet<(int, int)>();
             foreach (string t in tablas) {
-                string tabla = Gregal.Data.FilaHistorico.ValidarNombreTabla(t).ToUpperInvariant();
+                string tabla = Gregal.Protocolo.Data.FilaHistorico.ValidarNombreTabla(t).ToUpperInvariant();
                 if ((await ObtenerColumnasAsync(tabla)).Count == 0) continue;
                 using var conn = new FbConnection(_cs);
                 using var cmd  = new FbCommand($"SELECT DISTINCT COD_SALA, COD_CONC FROM {tabla}", conn);
@@ -828,7 +828,7 @@ namespace BingoHistoricoEditor.Data {
 
         /// <summary>Días (FECHA_SESION) que hay en la tabla para la sala/concesionario, del más reciente al más antiguo.</summary>
         public async Task<List<(DateTime Fecha, int Partidas)>> ObtenerSesionesAsync(string tabla, int codSala, int codConc) {
-            tabla = Gregal.Data.FilaHistorico.ValidarNombreTabla(tabla).ToUpperInvariant();
+            tabla = Gregal.Protocolo.Data.FilaHistorico.ValidarNombreTabla(tabla).ToUpperInvariant();
             var sesiones = new List<(DateTime, int)>();
             if ((await ObtenerColumnasAsync(tabla)).Count == 0) return sesiones;
 
@@ -851,7 +851,7 @@ namespace BingoHistoricoEditor.Data {
         /// que en la ficha (FichaPartidaCampos.Normalizar).
         /// </summary>
         public async Task<List<ComparacionPartida>> CompararConHistoricoAsync(string tablaLog, int codSala, int codConc, DateTime fecha) {
-            tablaLog = Gregal.Data.FilaHistorico.ValidarNombreTabla(tablaLog).ToUpperInvariant();
+            tablaLog = Gregal.Protocolo.Data.FilaHistorico.ValidarNombreTabla(tablaLog).ToUpperInvariant();
             var enLog = (await ObtenerColumnasAsync(tablaLog)).Select(c => c.Nombre).ToHashSet(StringComparer.OrdinalIgnoreCase);
             if (enLog.Count == 0) throw new InvalidOperationException($"No existe la tabla {tablaLog}: importa antes un log de Gregal.");
             var columnas = (await ObtenerColumnasHistoricoAsync())

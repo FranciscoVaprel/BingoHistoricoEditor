@@ -1,6 +1,6 @@
 using BingoHistoricoEditor.Data;
-using Gregal.Config;
-using Gregal.Parsing;
+using Gregal.Protocolo.Config;
+using Gregal.Protocolo.Parsing;
 using System.Globalization;
 using System.Text;
 using System.Text.RegularExpressions;
