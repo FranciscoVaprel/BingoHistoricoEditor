@@ -28,6 +28,9 @@ namespace BingoHistoricoEditor {
 
         public MainForm(FirebirdService db, IConfiguration config, string usuario) {
             InitializeComponent();
+            // Versión en el título: para saber de un vistazo (o por teléfono con la
+            // sala) qué versión está instalada. Version del csproj, sin el commit.
+            Text = $"{Text} {typeof(MainForm).Assembly.GetName().Version?.ToString(3)}";
             _db = db;
             _config = config;
             _codSala = GetConfigInt(config, "BingoSettings:CodSala", 1);

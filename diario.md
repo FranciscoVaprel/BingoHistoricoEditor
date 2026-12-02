@@ -4,6 +4,10 @@ Registro cronológico de los cambios relevantes hechos en el proyecto (qué se c
 
 ---
 
+## 2026-12-02
+
+- **La versión se ve en el título de la ventana principal** ("Bingo Histórico - Editor 1.6.10"), para saber de un vistazo, o por teléfono con la sala, qué versión está instalada. Sale del propio ensamblado, así que no hay que tocarla a mano en cada versión.
+
 ## 2026-11-19
 
 Revisión de código (fallos y código muerto). Arreglos del panel principal:
