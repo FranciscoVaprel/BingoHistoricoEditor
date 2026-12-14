@@ -4,6 +4,10 @@ Registro cronológico de los cambios relevantes hechos en el proyecto (qué se c
 
 ---
 
+## 2026-12-14
+
+- **Importar un log de Metronia ya no avisa por la revisión de bolas.** Viene con Gregal 1.0.26 (librería compartida `Gregal.Protocolo`): Metronia hace la revisión de bolas como una partida, las 90 bolas seguidas sin número de partida y cerrada con `*F#`. Ahora se reconoce como revisión y se descarta sin avisos; antes daba dos avisos por revisión (log de Terrassa del 2026-12-11). Las partidas importadas son las mismas.
+
 ## 2026-12-02
 
 - **La versión se ve en el título de la ventana principal** ("Bingo Histórico - Editor 1.6.10"), para saber de un vistazo, o por teléfono con la sala, qué versión está instalada. Sale del propio ensamblado, así que no hay que tocarla a mano en cada versión.
